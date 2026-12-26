@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RideLens — Copiloto Offline para Uber, 99 e inDrive</title>
+  <meta name="description" content="Saiba em 1 segundo se a corrida dá lucro. Semáforo de R$/km, R$/hora, lucro líquido, nota do passageiro colorida, alertas de risco, print automático e meta do dia. 100% offline para Android." />
+  <meta name="theme-color" content="#0B0F17" />
+  <style>
+    :root {
+      --bg: #0B0F17;
+      --surface: #131A26;
+      --surface-alt: #1B2434;
+      --input: #0D131D;
+      --border: #233044;
+      --text: #F8FAFC;
+      --text-sub: #CBD5E1;
+      --muted: #94A3B8;
+      --green: #22C55E;
+      --green-soft: #4ADE80;
+      --amber: #F59E0B;
+      --amber-soft: #FDE047;
+      --red: #EF4444;
+      --red-soft: #FCA5A5;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(900px 460px at 15% -5%, rgba(34, 197, 94, 0.16), transparent 60%),
+        radial-gradient(760px 420px at 88% 8%, rgba(56, 189, 248, 0.10), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    .container { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+    /* Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(11, 15, 23, 0.82);
+      border-bottom: 1px solid rgba(35, 48, 68, 0.7);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 800;
+      font-size: 19px;
+      letter-spacing: -0.02em;
+    }
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--green-soft), var(--green));
+      color: #052E16;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 14px;
+      box-shadow: 0 6px 20px rgba(34, 197, 94, 0.28);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta {
+      background: var(--green);
+      color: #052E16;
+      padding: 9px 16px;
+      border-radius: 11px;
+      font-weight: 800;
+      font-size: 13.5px;
+      transition: transform .15s ease, filter .15s ease;
+      white-space: nowrap;
+    }
+    .nav-cta:hover { filter: brightness(1.06); transform: translateY(-1px); }
+
+    /* Hero */
+    .hero {
+      padding: 56px 0 44px;
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 44px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: var(--green-soft);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 18px;
+    }
+    .eyebrow-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+    }
+    h1 {
+      font-size: clamp(32px, 4.6vw, 48px);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      font-weight: 900;
+      margin-bottom: 16px;
+    }
+    h1 span { color: var(--green-soft); }
+    .hero-sub {
+      color: var(--text-sub);
+      font-size: 16.5px;
+      max-width: 520px;
+      margin-bottom: 26px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: linear-gradient(180deg, #34D369, var(--green));
+      color: #052E16;
+      font-weight: 900;
+      font-size: 15.5px;
+      padding: 15px 24px;
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(34, 197, 94, 0.3);
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(34, 197, 94, 0.42); }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 14.5px;
+      padding: 14px 20px;
+      border-radius: 14px;
+      transition: border-color .15s ease, background .15s ease;
+    }
+    .btn-secondary:hover { background: var(--surface-alt); border-color: #364B6B; }
+    .trust-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px 20px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .trust-strip span { display: inline-flex; align-items: center; gap: 6px; }
+    .trust-strip i { color: var(--green-soft); font-style: normal; font-weight: 900; }
+
+    /* Interactive HUD Showcase */
+    .hud-stage {
+      background: linear-gradient(180deg, rgba(19, 26, 38, 0.92), rgba(13, 19, 29, 0.95));
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    }
+    .demo-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .demo-tab {
+      background: var(--input);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 11px;
+      padding: 9px 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .15s ease;
+    }
+    .demo-tab[data-active="true"][data-sig="green"] { border-color: var(--green); color: var(--green-soft); background: rgba(34,197,94,.16); }
+    .demo-tab[data-active="true"][data-sig="yellow"] { border-color: var(--amber); color: var(--amber-soft); background: rgba(245,158,11,.16); }
+    .demo-tab[data-active="true"][data-sig="red"] { border-color: var(--red); color: var(--red-soft); background: rgba(239,68,68,.18); }
+
+    /* Exact RideLens Overlay Card replica */
+    .rl-card {
+      background: rgba(17, 22, 31, 0.96);
+      border: 2px solid var(--green);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 14px 36px rgba(0,0,0,.55);
+      transition: border-color .2s ease;
+    }
+    .rl-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      background: linear-gradient(90deg, rgba(34,197,94,.22), rgba(34,197,94,.04));
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .rl-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      background: var(--green);
+      color: #052E16;
+    }
+    .rl-fare {
+      font-size: 21px;
+      font-weight: 900;
+      color: #fff;
+      flex: 1;
+    }
+    .rl-rating {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      border: 1.5px solid var(--green);
+      background: rgba(34,197,94,.2);
+      color: var(--green-soft);
+    }
+    .rl-close { color: rgba(203,213,225,.6); font-size: 13px; font-weight: 800; margin-left: 2px; }
+    .rl-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 11px 12px 9px;
+    }
+    .rl-tile {
+      background: rgba(255,255,255,.07);
+      border-radius: 12px;
+      padding: 9px 6px;
+      text-align: center;
+    }
+    .rl-tile strong {
+      display: block;
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+    .rl-tile small {
+      display: block;
+      margin-top: 3px;
+      font-size: 9.5px;
+      font-weight: 800;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+    .rl-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 14px 11px;
+      font-size: 11.5px;
+      color: var(--text-sub);
+    }
+    .rl-risk { color: #FBBF24; font-weight: 800; white-space: nowrap; }
+    .rl-progress-track { height: 3px; background: rgba(255,255,255,.1); }
+    .rl-progress-fill { height: 100%; width: 72%; background: var(--green); transition: background .2s ease; }
+
+    .mock-offer {
+      margin-top: 14px;
+      background: #171B22;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .mock-offer-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .mock-app-tag {
+      background: #232A36;
+      color: var(--text);
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .mock-fare { font-size: 22px; font-weight: 900; color: var(--text); margin-bottom: 4px; }
+    .mock-line { color: var(--text-sub); font-size: 13px; margin-top: 2px; }
+
+    /* Sections */
+    section { padding: 48px 0; }
+    .sec-eyebrow {
+      color: var(--green-soft);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    h2 {
+      font-size: clamp(24px, 3.2vw, 34px);
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      margin-bottom: 10px;
+    }
+    .sec-desc { color: var(--muted); max-width: 620px; margin-bottom: 28px; font-size: 15.5px; }
+
+    /* Feature Grid */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      transition: border-color .15s ease, transform .15s ease;
+    }
+    .card:hover { border-color: #354A6A; transform: translateY(-2px); }
+    .card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(34,197,94,.14);
+      border: 1px solid rgba(34,197,94,.3);
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+      margin-bottom: 14px;
+    }
+    .card h3 { font-size: 16.5px; font-weight: 800; margin-bottom: 6px; }
+    .card p { font-size: 14px; color: var(--muted); }
+
+    /* Privacy Banner */
+    .privacy-box {
+      background: linear-gradient(135deg, rgba(34,197,94,.12), rgba(19,26,38,.96) 55%);
+      border: 1px solid rgba(34,197,94,.35);
+      border-radius: 22px;
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      align-items: center;
+    }
+    .privacy-pills { display: grid; gap: 10px; }
+    .privacy-pill {
+      background: rgba(11,15,23,.72);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .privacy-pill b { color: var(--green-soft); }
+
+    /* Install Steps */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .step-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: rgba(34,197,94,.18);
+      border: 1px solid rgba(34,197,94,.45);
+      color: var(--green-soft);
+      font-weight: 900;
+      font-size: 13.5px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 12px;
+    }
+    .step h3 { font-size: 15px; font-weight: 800; margin-bottom: 6px; }
+    .step p { font-size: 13.5px; color: var(--muted); }
+    .step-highlight {
+      border-color: rgba(245,158,11,.5);
+      background: linear-gradient(180deg, rgba(245,158,11,.08), var(--surface));
+    }
+    .step-highlight .step-num {
+      background: rgba(245,158,11,.18);
+      border-color: rgba(245,158,11,.5);
+      color: var(--amber-soft);
+    }
+
+    /* FAQ */
+    .faq-list { display: grid; gap: 10px; max-width: 780px; }
+    details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 15px;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; color: var(--green-soft); font-size: 20px; line-height: 1; }
+    details[open] summary::after { content: "−"; }
+    details p { margin-top: 10px; color: var(--muted); font-size: 14px; }
+
+    /* Final CTA + Footer */
+    .final-cta {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 34px 24px;
+      text-align: center;
+    }
+    .final-cta p { color: var(--muted); max-width: 520px; margin: 8px auto 22px; font-size: 15px; }
+    .sha-box {
+      display: inline-block;
+      margin-top: 14px;
+      background: var(--input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      color: var(--muted);
+      word-break: break-all;
+    }
+    footer {
+      border-top: 1px solid rgba(35,48,68,.7);
+      padding: 26px 0 36px;
+      color: var(--muted);
+      font-size: 13px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    footer a:hover { color: var(--text); }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; padding-top: 32px; gap: 30px; }
+      .grid-3 { grid-template-columns: repeat(2, 1fr); }
+      .steps { grid-template-columns: repeat(2, 1fr); }
+      .privacy-box { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .nav-links { display: none; }
+      .grid-3, .steps { grid-template-columns: 1fr; }
+      .btn-primary, .btn-secondary { width: 100%; }
+      .rl-footer { flex-direction: column; align-items: flex-start; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">
+        <span class="brand-badge">RL</span>
+        <span>RideLens</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#recursos">Recursos</a>
+        <a href="#privacidade">Privacidade</a>
+        <a href="#instalar">Como instalar</a>
+        <a href="#faq">Dúvidas</a>
+      </nav>
+      <a class="nav-cta" href="https://github.com/peedroa95/ridelens/releases/latest/download/RideLens-arm64.apk">
+        Baixar APK
+      </a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HERO -->
+    <section class="hero">
+      <div>
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          <span id="version-badge">v1.0.0 · 100% Offline · Android 11+</span>
+        </div>
+        <h1>Saiba em <span>1 segundo</span> se a corrida dá lucro.</h1>
+        <p class="hero-sub">
+          Copiloto leve e offline para motoristas e motoboys na <strong>Uber</strong>, <strong>99</strong> e <strong>inDrive</strong>. Mostra R$/km, R$/hora, lucro líquido, nota colorida e alertas de risco por cima da oferta — sem anúncios e sem enviar nada para a internet.
+        </p>
+        <div class="cta-row">
+          <a class="btn-primary" id="hero-download" href="https://github.com/peedroa95/ridelens/releases/latest/download/RideLens-arm64.apk">
+            ⬇ Baixar RideLens-arm64.apk <small id="apk-size" style="opacity:.82;font-weight:700;">(14,3 MB)</small>
+          </a>
+          <a class="btn-secondary" href="https://github.com/peedroa95/ridelens/releases/latest" target="_blank" rel="noopener">
+            Ver Release no GitHub
+          </a>
+        </div>
+        <div class="trust-strip">
+          <span><i>✓</i> Sem permissão INTERNET</span>
+          <span><i>✓</i> Nunca clica sozinho</span>
+          <span><i>✓</i> Uber (1º e 2º plano) + 99 OCR</span>
+          <span><i>✓</i> Gratuito</span>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE HUD DEMO -->
+      <div class="hud-stage">
+        <div class="demo-tabs" role="tablist" aria-label="Simular estado do semáforo">
+          <button class="demo-tab" data-sig="green" data-active="true" onclick="setDemo('green')">🟢 Corrida Boa</button>
+          <button class="demo-tab" data-sig="yellow" data-active="false" onclick="setDemo('yellow')">🟡 Analisar</button>
+          <button class="demo-tab" data-sig="red" data-active="false" onclick="setDemo('red')">🔴 Ruim + Risco</button>
+        </div>
+
+        <div class="rl-card" id="rl-card">
+          <div class="rl-header" id="rl-header">
+            <span class="rl-pill" id="rl-pill">● BOA</span>
+            <span class="rl-fare" id="rl-fare">R$ 26,80</span>
+            <span class="rl-rating" id="rl-rating">★ 4,95</span>
+            <span class="rl-close">✕</span>
+          </div>
+          <div class="rl-kpis">
+            <div class="rl-tile">
+              <strong id="rl-km" style="color:var(--green);">R$ 2,68</strong>
+              <small>POR KM</small>
+            </div>
+            <div class="rl-tile">
+              <strong id="rl-hr">R$ 80</strong>
+              <small>POR HORA</small>
+            </div>
+            <div class="rl-tile">
+              <strong id="rl-profit" style="color:var(--green-soft);">R$ 23,30</strong>
+              <small id="rl-profit-sub">LUCRO · 87%</small>
+            </div>
+          </div>
+          <div class="rl-footer">
+            <span id="rl-route">10,0 km · 20 min (emb 1,2 + viag 8,8)</span>
+            <span class="rl-risk" id="rl-risk"></span>
+          </div>
+          <div class="rl-progress-track">
+            <div class="rl-progress-fill" id="rl-progress"></div>
+          </div>
+        </div>
+
+        <div class="mock-offer">
+          <div class="mock-offer-top">
+            <span class="mock-app-tag" id="mock-app">Uber Moto · Exclusivo</span>
+            <span style="font-size:11.5px;">Prévia interativa do balão</span>
+          </div>
+          <div class="mock-fare" id="mock-fare">R$ 26,80</div>
+          <div class="mock-line" id="mock-pickup">3 min (1,2 km) até o embarque</div>
+          <div class="mock-line" id="mock-trip">Viagem de 17 min (8,8 km)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="recursos">
+      <div class="sec-eyebrow">Feito para quem está no trânsito</div>
+      <h2>Tudo que importa na hora de aceitar ou recusar</h2>
+      <p class="sec-desc">Sem menus poluídos nem assinatura mensal. Configure seu custo por km uma vez e deixe o RideLens fazer a conta na hora em que a corrida toca.</p>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-icon">🚦</div>
+          <h3>Semáforo de Lucro Real</h3>
+          <p>Calcula automaticamente <strong>R$/km</strong>, <strong>R$/hora</strong> e <strong>lucro líquido (%)</strong> já descontando seu custo por km (combustível + óleo + desgaste) e aplicando sua tarifa mínima.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">📱</div>
+          <h3>Uber em 2º Plano + 99 OCR</h3>
+          <p>Lê cards nativos da Uber (incluindo Radar e popups flutuantes sobre Waze/Maps) e faz fallback automático com <strong>Google ML Kit OCR local</strong> para os cards Flutter da 99.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">⭐</div>
+          <h3>Nota Colorida & Toque p/ Fechar</h3>
+          <p>Destaque visual imediato para a nota do passageiro: <strong>Verde (4,90+)</strong>, <strong>Amarelo (4,80–4,89)</strong> e <strong>Vermelho (&lt; 4,80)</strong>. Tocou no balão, ele fecha na hora.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">⚠️</div>
+          <h3>Alertas Rápidos de Risco</h3>
+          <p>Identifica automaticamente <strong>passageiro novo</strong> (poucas corridas) e <strong>embarque muito longe</strong> conforme seus limites, exibindo o alerta no rodapé do balão.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">📸</div>
+          <h3>Print Automático por Cor</h3>
+          <p>Salva um print nítido da oferta + balão após 2 segundos direto no álbum <code>Pictures/RideLens</code> da Galeria — escolha salvar só nas <strong>Verdes</strong>, <strong>Amarelas</strong> ou <strong>Vermelhas</strong>.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">💰</div>
+          <h3>Meta do Dia & Financeiro</h3>
+          <p>Acompanhe quanto falta para bater sua meta líquida diária descontando <strong>passe/taxa da plataforma</strong> e <strong>abastecimentos</strong>, marcando corridas concluídas em 1 toque no histórico.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRIVACY -->
+    <section id="privacidade">
+      <div class="privacy-box">
+        <div>
+          <div class="sec-eyebrow">Segurança & Transparência</div>
+          <h2>100% offline. Seus dados nunca saem do celular.</h2>
+          <p class="sec-desc" style="margin-bottom:0;">
+            Diferente de outros apps que sobem prints, endereços e histórico para servidores externos, o RideLens foi construído sem permissão de internet no Android — todo o OCR e todos os cálculos rodam localmente no seu aparelho.
+          </p>
+        </div>
+        <div class="privacy-pills">
+          <div class="privacy-pill"><span>🔒</span><span><b>Zero INTERNET:</b> o sistema Android impede qualquer envio de dados pela rede.</span></div>
+          <div class="privacy-pill"><span>🖐️</span><span><b>Zero toques automáticos:</b> nunca aceita ou recusa corridas por você.</span></div>
+          <div class="privacy-pill"><span>⚡</span><span><b>APK enxuto (14,3 MB):</b> otimizado para <code>arm64-v8a</code> com R8 e baixa carga de bateria.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INSTALL -->
+    <section id="instalar">
+      <div class="sec-eyebrow">Instalação em 2 minutos</div>
+      <h2>Como instalar no Android</h2>
+      <p class="sec-desc">Requer <strong>Android 11 ou superior</strong> (celulares 64-bit / <code>arm64-v8a</code>). Atenção ao passo 2 se o seu celular for Android 13, 14 ou 15.</p>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h3>Baixe e instale o APK</h3>
+          <p>Baixe o <strong>RideLens-arm64.apk</strong> e abra o arquivo. Se o Android pedir, libere <em>"Instalar apps desconhecidos"</em>.</p>
+        </div>
+        <div class="step step-highlight">
+          <div class="step-num">2</div>
+          <h3>Android 13, 14 ou 15</h3>
+          <p>Vá em <strong>Configurações → Aplicativos → RideLens</strong>, toque nos <strong>3 pontinhos (⋮)</strong> no topo direito e marque <strong>"Permitir configurações restritas"</strong>.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h3>Ative a Acessibilidade</h3>
+          <p>Abra o RideLens, toque em <strong>Acessibilidade → Apps instalados → RideLens</strong> e ligue a chave.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <h3>Bateria & Metas</h3>
+          <p>Em <em>Bateria</em> do app, selecione <strong>Sem restrições</strong>. Preencha seu <strong>Custo/km</strong>, <strong>Metas</strong> e toque em <strong>Salvar</strong>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq">
+      <div class="sec-eyebrow">Perguntas Frequentes</div>
+      <h2>Dúvidas rápidas</h2>
+      <div class="faq-list">
+        <details>
+          <summary>O RideLens pode dar bloqueio na Uber ou na 99?</summary>
+          <p>O RideLens apenas lê as informações visíveis na tela (como o GigU e outros calculadores fazem) e desenha um card informativo. Ele não modifica os apps, não intercepta rede e nunca realiza toques ou aceites automáticos.</p>
+        </details>
+        <details>
+          <summary>Por que a 99 precisa do "OCR local" ligado?</summary>
+          <p>O app da 99 Motorista desenha os cards de oferta em Flutter sem expor texto na árvore de acessibilidade. Com a opção <strong>OCR local</strong> ativa no RideLens, o reconhecimento de texto roda 100% offline no próprio aparelho via Google ML Kit.</p>
+        </details>
+        <details>
+          <summary>Por que aparece "Configuração restrita" no Android 13+?</summary>
+          <p>É uma proteção padrão do Android para qualquer APK instalado fora da Google Play Store. Basta abrir <em>Configurações → Aplicativos → RideLens → ⋮ → Permitir configurações restritas</em> uma única vez.</p>
+        </details>
+        <details>
+          <summary>Como atualizo quando sair uma versão nova?</summary>
+          <p>Basta baixar o novo <code>RideLens-arm64.apk</code> pelo mesmo botão desta página e instalar por cima. Como todas as versões usam a mesma assinatura definitiva, suas metas e configurações são preservadas.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section>
+      <div class="final-cta">
+        <h2 style="margin-bottom:6px;">Pronto para rodar com clareza?</h2>
+        <p>Baixe agora a versão mais recente do RideLens diretamente do GitHub Releases, gratuitamente e 100% offline.</p>
+        <div class="cta-row" style="justify-content:center;margin-bottom:0;">
+          <a class="btn-primary" href="https://github.com/peedroa95/ridelens/releases/latest/download/RideLens-arm64.apk">
+            ⬇ Baixar RideLens-arm64.apk
+          </a>
+          <a class="btn-secondary" href="https://github.com/peedroa95/ridelens/releases/latest" target="_blank" rel="noopener">
+            Notas da versão &amp; Checksum
+          </a>
+        </div>
+        <div class="sha-box">SHA-256 (v1.0.0): 9BE56981BA9E1B33436D3CDB989720F32D9FF8644DD20169A2D6E26A65381D05</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <span><strong>RideLens</strong> · Copiloto offline para Android</span>
+    <span>
+      <a href="https://github.com/peedroa95/ridelens" target="_blank" rel="noopener">GitHub</a> ·
+      <a href="https://github.com/peedroa95/ridelens/releases/latest" target="_blank" rel="noopener">Releases</a> ·
+      <a href="https://github.com/peedroa95/ridelens/releases/latest/download/SHA256SUMS.txt" target="_blank" rel="noopener">SHA256SUMS.txt</a>
+    </span>
+  </footer>
+
+  <script>
+    const DEMOS = {
+      green: {
+        accent: '#22C55E', pillText: '#052E16', label: '● BOA',
+        hdrA: 'rgba(34,197,94,.22)', hdrB: 'rgba(34,197,94,.04)',
+        fare: 'R$ 26,80', rating: '★ 4,95', ratingCol: '#4ADE80', ratingBd: '#22C55E', ratingBg: 'rgba(34,197,94,.2)',
+        perKm: 'R$ 2,68', perHr: 'R$ 80', profit: 'R$ 23,30', profitCol: '#4ADE80', profitSub: 'LUCRO · 87%',
+        route: '10,0 km · 20 min (emb 1,2 + viag 8,8)', risk: '', progress: '76%',
+        app: 'Uber Moto · Exclusivo', pickup: '3 min (1,2 km) até o embarque', trip: 'Viagem de 17 min (8,8 km)'
+      },
+      yellow: {
+        accent: '#F59E0B', pillText: '#451A03', label: '● ANALISAR',
+        hdrA: 'rgba(245,158,11,.22)', hdrB: 'rgba(245,158,11,.04)',
+        fare: 'R$ 10,40', rating: '★ 4,87', ratingCol: '#FDE047', ratingBd: '#F59E0B', ratingBg: 'rgba(245,158,11,.2)',
+        perKm: 'R$ 0,95', perHr: 'R$ 34', profit: 'R$ 6,55', profitCol: '#4ADE80', profitSub: 'LUCRO · 63%',
+        route: '11,0 km · 18 min (emb 2,2 + viag 8,8)', risk: '', progress: '54%',
+        app: '99 Moto · OCR Local', pickup: '6 min (2,2 km) até o embarque', trip: '12 min (8,8 km) · 476 corridas'
+      },
+      red: {
+        accent: '#EF4444', pillText: '#FFFFFF', label: '● RUIM',
+        hdrA: 'rgba(239,68,68,.26)', hdrB: 'rgba(239,68,68,.05)',
+        fare: 'R$ 6,20', rating: '★ 4,74', ratingCol: '#FCA5A5', ratingBd: '#EF4444', ratingBg: 'rgba(239,68,68,.22)',
+        perKm: 'R$ 0,68', perHr: 'R$ 19', profit: 'R$ 3,02', profitCol: '#4ADE80', profitSub: 'LUCRO · 49%',
+        route: '9,1 km · 20 min (emb 3,8 + viag 5,3)', risk: '⚠ pax novo (4) · ⚠ emb 3,8km', progress: '38%',
+        app: 'Uber / 99 · Alerta de Risco', pickup: '8 min (3,8 km) até o embarque', trip: 'Viagem de 12 min (5,3 km)'
+      }
+    };
+
+    function setDemo(key) {
+      const d = DEMOS[key];
+      document.querySelectorAll('.demo-tab').forEach(b => b.dataset.active = (b.dataset.sig === key));
+      document.getElementById('rl-card').style.borderColor = d.accent;
+      document.getElementById('rl-header').style.background = `linear-gradient(90deg, ${d.hdrA}, ${d.hdrB})`;
+      const pill = document.getElementById('rl-pill');
+      pill.textContent = d.label; pill.style.background = d.accent; pill.style.color = d.pillText;
+      document.getElementById('rl-fare').textContent = d.fare;
+      const rt = document.getElementById('rl-rating');
+      rt.textContent = d.rating; rt.style.color = d.ratingCol; rt.style.borderColor = d.ratingBd; rt.style.background = d.ratingBg;
+      const km = document.getElementById('rl-km');
+      km.textContent = d.perKm; km.style.color = d.accent;
+      document.getElementById('rl-hr').textContent = d.perHr;
+      const pr = document.getElementById('rl-profit');
+      pr.textContent = d.profit; pr.style.color = d.profitCol;
+      document.getElementById('rl-profit-sub').textContent = d.profitSub;
+      document.getElementById('rl-route').textContent = d.route;
+      document.getElementById('rl-risk').textContent = d.risk;
+      const bar = document.getElementById('rl-progress');
+      bar.style.background = d.accent; bar.style.width = d.progress;
+      document.getElementById('mock-app').textContent = d.app;
+      document.getElementById('mock-fare').textContent = d.fare;
+      document.getElementById('mock-pickup').textContent = d.pickup;
+      document.getElementById('mock-trip').textContent = d.trip;
+    }
+
+    // Auto-sync version & APK size from GitHub Releases API (graceful fallback if offline)
+    fetch('https://api.github.com/repos/peedroa95/ridelens/releases/latest')
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        if (!data || !data.tag_name) return;
+        document.getElementById('version-badge').textContent = `${data.tag_name} · 100% Offline · Android 11+`;
+        const apk = (data.assets || []).find(a => a.name && a.name.endsWith('.apk'));
+        if (apk && apk.size) {
+          const mb = (apk.size / (1024 * 1024)).toFixed(1).replace('.', ',');
+          document.getElementById('apk-size').textContent = `(${mb} MB)`;
+        }
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>
