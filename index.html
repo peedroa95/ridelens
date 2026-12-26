@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RideLens — Copiloto Offline para Uber, 99 e inDrive</title>
-  <meta name="description" content="Saiba em 1 segundo se a corrida dá lucro. Semáforo de R$/km, R$/hora, lucro líquido, nota do passageiro colorida, alertas de risco, print automático e meta do dia. 100% offline para Android." />
+  <title>RideLens — Copiloto para Uber, 99 e inDrive</title>
+  <meta name="description" content="Saiba em 1 segundo se a corrida dá lucro. Semáforo de R$/km, R$/hora, lucro líquido, nota do passageiro colorida, alertas de risco, print automático, meta do dia e aviso de atualizações no app." />
   <meta name="theme-color" content="#0B0F17" />
   <style>
     :root {
@@ -511,7 +511,7 @@
         <a href="#instalar">Como instalar</a>
         <a href="#faq">Dúvidas</a>
       </nav>
-      <a class="nav-cta" href="https://github.com/peedroa95/ridelens/releases/latest/download/RideLens-arm64.apk">
+      <a class="nav-cta" href="https://github.com/peedroa95/ridelens/releases/latest/download/RideLens.apk">
         Baixar APK
       </a>
     </div>
@@ -523,25 +523,25 @@
       <div>
         <div class="eyebrow">
           <span class="eyebrow-dot"></span>
-          <span id="version-badge">v1.0.0 · 100% Offline · Android 11+</span>
+          <span id="version-badge">v1.0.1 · OCR Local · Android 11+</span>
         </div>
         <h1>Saiba em <span>1 segundo</span> se a corrida dá lucro.</h1>
         <p class="hero-sub">
-          Copiloto leve e offline para motoristas e motoboys na <strong>Uber</strong>, <strong>99</strong> e <strong>inDrive</strong>. Mostra R$/km, R$/hora, lucro líquido, nota colorida e alertas de risco por cima da oferta — sem anúncios e sem enviar nada para a internet.
+          Copiloto leve para motoristas e motoboys na <strong>Uber</strong>, <strong>99</strong> e <strong>inDrive</strong>. Mostra R$/km, R$/hora, lucro líquido, nota colorida e alertas de risco por cima da oferta — com OCR 100% local, sem anúncios e com aviso automático de atualizações.
         </p>
         <div class="cta-row">
-          <a class="btn-primary" id="hero-download" href="https://github.com/peedroa95/ridelens/releases/latest/download/RideLens-arm64.apk">
-            ⬇ Baixar RideLens-arm64.apk <small id="apk-size" style="opacity:.82;font-weight:700;">(14,3 MB)</small>
+          <a class="btn-primary" id="hero-download" href="https://github.com/peedroa95/ridelens/releases/latest/download/RideLens.apk">
+            ⬇ Baixar RideLens.apk <small id="apk-size" style="opacity:.82;font-weight:700;">(13,6 MB)</small>
           </a>
           <a class="btn-secondary" href="https://github.com/peedroa95/ridelens/releases/latest" target="_blank" rel="noopener">
             Ver Release no GitHub
           </a>
         </div>
         <div class="trust-strip">
-          <span><i>✓</i> Sem permissão INTERNET</span>
+          <span><i>✓</i> OCR e cálculos 100% locais</span>
+          <span><i>✓</i> Aviso de atualização no app</span>
           <span><i>✓</i> Nunca clica sozinho</span>
           <span><i>✓</i> Uber (1º e 2º plano) + 99 OCR</span>
-          <span><i>✓</i> Gratuito</span>
         </div>
       </div>
 
@@ -640,15 +640,16 @@
       <div class="privacy-box">
         <div>
           <div class="sec-eyebrow">Segurança & Transparência</div>
-          <h2>100% offline. Seus dados nunca saem do celular.</h2>
+          <h2>OCR e cálculos 100% locais. Seus dados nunca saem do celular.</h2>
           <p class="sec-desc" style="margin-bottom:0;">
-            Diferente de outros apps que sobem prints, endereços e histórico para servidores externos, o RideLens foi construído sem permissão de internet no Android — todo o OCR e todos os cálculos rodam localmente no seu aparelho.
+            Diferente de apps que sobem prints, endereços e histórico para servidores externos, todo o OCR, os cálculos e o financeiro do RideLens rodam localmente no seu aparelho. A internet é usada apenas para checar silenciosamente no GitHub Releases se existe uma versão mais nova.
           </p>
         </div>
         <div class="privacy-pills">
-          <div class="privacy-pill"><span>🔒</span><span><b>Zero INTERNET:</b> o sistema Android impede qualquer envio de dados pela rede.</span></div>
+          <div class="privacy-pill"><span>🔒</span><span><b>Privacidade local:</b> nenhum print, corrida, rota ou ganho é enviado para fora do celular.</span></div>
+          <div class="privacy-pill"><span>🔄</span><span><b>Aviso de atualização:</b> quando sai versão nova, aparece um banner no topo do app com 1 toque para atualizar.</span></div>
           <div class="privacy-pill"><span>🖐️</span><span><b>Zero toques automáticos:</b> nunca aceita ou recusa corridas por você.</span></div>
-          <div class="privacy-pill"><span>⚡</span><span><b>APK enxuto (14,3 MB):</b> otimizado para <code>arm64-v8a</code> com R8 e baixa carga de bateria.</span></div>
+          <div class="privacy-pill"><span>⚡</span><span><b>APK leve (13,6 MB):</b> otimizado com R8 para abrir rápido e consumir pouca bateria.</span></div>
         </div>
       </div>
     </section>
@@ -657,13 +658,13 @@
     <section id="instalar">
       <div class="sec-eyebrow">Instalação em 2 minutos</div>
       <h2>Como instalar no Android</h2>
-      <p class="sec-desc">Requer <strong>Android 11 ou superior</strong> (celulares 64-bit / <code>arm64-v8a</code>). Atenção ao passo 2 se o seu celular for Android 13, 14 ou 15.</p>
+      <p class="sec-desc">Requer <strong>Android 11 ou superior</strong>. Atenção ao passo 2 se o seu celular for Android 13, 14 ou 15.</p>
 
       <div class="steps">
         <div class="step">
           <div class="step-num">1</div>
           <h3>Baixe e instale o APK</h3>
-          <p>Baixe o <strong>RideLens-arm64.apk</strong> e abra o arquivo. Se o Android pedir, libere <em>"Instalar apps desconhecidos"</em>.</p>
+          <p>Baixe o <strong>RideLens.apk</strong> e abra o arquivo. Se o Android pedir, libere <em>"Instalar apps desconhecidos"</em>.</p>
         </div>
         <div class="step step-highlight">
           <div class="step-num">2</div>
@@ -702,7 +703,7 @@
         </details>
         <details>
           <summary>Como atualizo quando sair uma versão nova?</summary>
-          <p>Basta baixar o novo <code>RideLens-arm64.apk</code> pelo mesmo botão desta página e instalar por cima. Como todas as versões usam a mesma assinatura definitiva, suas metas e configurações são preservadas.</p>
+          <p>O próprio RideLens verifica automaticamente se existe uma versão nova e exibe um banner no topo do app com o botão <strong>Atualizar</strong>. Você também pode baixar o novo <code>RideLens.apk</code> por esta página e instalar por cima mantendo todas as suas metas e configurações.</p>
         </details>
       </div>
     </section>
@@ -711,22 +712,22 @@
     <section>
       <div class="final-cta">
         <h2 style="margin-bottom:6px;">Pronto para rodar com clareza?</h2>
-        <p>Baixe agora a versão mais recente do RideLens diretamente do GitHub Releases, gratuitamente e 100% offline.</p>
+        <p>Baixe agora a versão mais recente do RideLens diretamente do GitHub Releases, gratuitamente e com OCR 100% local.</p>
         <div class="cta-row" style="justify-content:center;margin-bottom:0;">
-          <a class="btn-primary" href="https://github.com/peedroa95/ridelens/releases/latest/download/RideLens-arm64.apk">
-            ⬇ Baixar RideLens-arm64.apk
+          <a class="btn-primary" href="https://github.com/peedroa95/ridelens/releases/latest/download/RideLens.apk">
+            ⬇ Baixar RideLens.apk
           </a>
           <a class="btn-secondary" href="https://github.com/peedroa95/ridelens/releases/latest" target="_blank" rel="noopener">
             Notas da versão &amp; Checksum
           </a>
         </div>
-        <div class="sha-box">SHA-256 (v1.0.0): 9BE56981BA9E1B33436D3CDB989720F32D9FF8644DD20169A2D6E26A65381D05</div>
+        <div class="sha-box">SHA-256 (v1.0.1): AFF6827069602E2D36141B73F9CDD035E850C16558D3DC7072DB33B6AD7BB14B</div>
       </div>
     </section>
   </main>
 
   <footer class="container">
-    <span><strong>RideLens</strong> · Copiloto offline para Android</span>
+    <span><strong>RideLens</strong> · Copiloto inteligente para Android</span>
     <span>
       <a href="https://github.com/peedroa95/ridelens" target="_blank" rel="noopener">GitHub</a> ·
       <a href="https://github.com/peedroa95/ridelens/releases/latest" target="_blank" rel="noopener">Releases</a> ·
@@ -793,7 +794,7 @@
       .then(r => r.ok ? r.json() : null)
       .then(data => {
         if (!data || !data.tag_name) return;
-        document.getElementById('version-badge').textContent = `${data.tag_name} · 100% Offline · Android 11+`;
+        document.getElementById('version-badge').textContent = `${data.tag_name} · OCR Local · Android 11+`;
         const apk = (data.assets || []).find(a => a.name && a.name.endsWith('.apk'));
         if (apk && apk.size) {
           const mb = (apk.size / (1024 * 1024)).toFixed(1).replace('.', ',');
